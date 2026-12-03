@@ -113,8 +113,7 @@ Singleton {
         wifi=$(echo "$dev" | grep '^wifi:connected')
         if [ -n "$wifi" ]; then
             ssid=$(echo "$wifi" | cut -d: -f3-)
-            strength=$(nmcli -t -f IN-USE,SIGNAL dev wifi | awk -F: '$1=="*" {print $2}' )
-            echo "wifi:$ssid:$strength"
+            echo "wifi:$ssid"
             exit
         fi
 
@@ -131,7 +130,26 @@ Singleton {
 
                 root.networkType = parts[0];
                 root.networkInfo = parts[1] || "Disconnected";
-                root.networkStrength = parts[2] || "-1";
+                //root.networkStrength = parts[2] || "-1";
+            }
+        }
+    }
+
+    Process {
+        id: netStr
+
+        command: ["sh", "-c", `
+            strength="0"
+            if [ -n $(ping ping.archlinux.org -q -c1 2>/dev/null >/dev/null)]; then
+                strength=$(nmcli -t -f IN-USE,SIGNAL dev wifi | awk -F: '$1=="*" {print $2}')
+            fi
+            echo $strength
+      `]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const result = text.trim();
+                root.networkStrength = result;
             }
         }
     }
@@ -204,6 +222,14 @@ Singleton {
             batteryProc.running = true;
             // tempProc.running = true
             keyLayout.running = true;
+        }
+    }
+    Timer {
+        interval: 10000
+        running: true
+        repeat: true
+        onTriggered: {
+            netStr.running = true;
         }
     }
 }

@@ -13,6 +13,7 @@ Scope {
     property var theme: DefaultTheme {}
     property string font: "JetBrainsMono Nerd Font"
     property bool barVisible: true
+    // property var wifi_popup: Wifi {}
 
     // MPRIS active player
     property var activePlayer: {
@@ -66,9 +67,8 @@ Scope {
         running: false
     }
 
-    Process {
-        id: networkmgr
-        running: false
+    Wifi {
+        id: wifiPopup
     }
 
     Process {
@@ -515,7 +515,7 @@ Scope {
                                                 return "󰤢";
                                             else if (SystemInfo.networkStrength >= 20 && SystemInfo.networkStrength < 40)
                                                 return "󰤟";
-                                            else if (SystemInfo.networkStrength >= 0 && SystemInfo.networkStrength < 20)
+                                            else if (SystemInfo.networkStrength > 0 && SystemInfo.networkStrength < 20)
                                                 return "󰤯";
                                         return "󰖪";
                                     }
@@ -535,8 +535,7 @@ Scope {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    networkmgr.command = ["kitty", "nmtui"];
-                                    networkmgr.running = true;
+                                    wifiPopup.toggle();
                                 }
                             }
                         }
